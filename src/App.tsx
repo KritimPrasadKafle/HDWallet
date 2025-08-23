@@ -36,8 +36,11 @@ const copyToClipboard = async (text: string): Promise<boolean> => {
   }
 };
 
-const truncateAddress = (address: string, chars = 4): string => {
-  return `${address.slice(0, chars)}...${address.slice(-chars)}`;
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
 };
 
 // Components
@@ -175,7 +178,7 @@ export default function HDWalletManager() {
         setWallets({ solana: [], ethereum: [] });
       } catch (err) {
         console.error('Error generating mnemonic:', err);
-        setError(`Failed to generate mnemonic: ${err.message || 'Unknown error'}`);
+        setError(`Failed to generate mnemonic: ${getErrorMessage(err)}`);
       } finally {
         setIsGenerating(false);
       }
@@ -226,7 +229,7 @@ export default function HDWalletManager() {
       setError('');
     } catch (err) {
       console.error('Error generating Solana wallet:', err);
-      setError(`Failed to generate Solana wallet: ${err.message || 'Unknown error'}`);
+      setError(`Failed to generate Solana wallet: ${getErrorMessage(err)}`);
     }
   }, [mnemonic, wallets.solana.length]);
 
@@ -256,7 +259,7 @@ export default function HDWalletManager() {
       setError('');
     } catch (err) {
       console.error('Error generating Ethereum wallet:', err);
-      setError(`Failed to generate Ethereum wallet: ${err.message || 'Unknown error'}`);
+      setError(`Failed to generate Ethereum wallet: ${getErrorMessage(err)}`);
     }
   }, [mnemonic, wallets.ethereum.length]);
 
